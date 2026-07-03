@@ -141,39 +141,40 @@ local function UpdatePanel()
 		for k, deviceId in pairs( devices ) do
 			local deviceType = device.GetUsableDeviceType( deviceId )
 			if deviceType == USDEV_NAVIGATOR then			
-				local info = avatar.GetUsableDeviceInfo( deviceId )
-				
-				for i = 0, GetTableSize( info.actions ) - 1 do
-					local action = info.actions[i]
-					--create
-					if not m_navigatorPanel or m_targetLost or (m_currTransportID ~= transportId and m_currTransportID) then 
-						ClearWidgets()
-						m_targetLost = false
-						
-						m_navigatorPanel = {}
-						local shipInfo = transport.GetShipInfo( transportId )
+				local info = device.GetUsableDeviceInfo( deviceId )
+				if info and info.actionsCount > 0 then
+					for i = 0, info.actionsCount-1 do
+						local action = device.GetUsableDeviceActionInfo(deviceId, i)
+						--create
+						if not m_navigatorPanel or m_targetLost or (m_currTransportID ~= transportId and m_currTransportID) then 
+							ClearWidgets()
+							m_targetLost = false
+							
+							m_navigatorPanel = {}
+							local shipInfo = transport.GetShipInfo( transportId )
 
-						m_headerTxt = userMods.FromWString(shipInfo.name)
-						local header = m_navigatorForm:GetChildChecked("txtHeader", false)
-						setText(header, m_headerTxt, "ColorWhite",  "center", 12)	
-					end
-					if not m_navigatorPanel[i] then
-						local result = m_templateActionsItem[i]
-						result.Image:SetBackgroundTexture(action.image)		
-						show(result.widget)
-						m_navigatorPanel[i] = {}
-						m_navigatorPanel[i].lastRemaining = VERY_BIG_CD
-					end
-					--update
-					local cooldown = device.GetCooldown( deviceId, i )
+							m_headerTxt = userMods.FromWString(shipInfo.name)
+							local header = m_navigatorForm:GetChildChecked("txtHeader", false)
+							setText(header, m_headerTxt, "ColorWhite",  "center", 12)	
+						end
+						if not m_navigatorPanel[i] then
+							local result = m_templateActionsItem[i]
+							result.Image:SetBackgroundTexture(action.image)		
+							show(result.widget)
+							m_navigatorPanel[i] = {}
+							m_navigatorPanel[i].lastRemaining = VERY_BIG_CD
+						end
+						--update
+						local cooldown = device.GetCooldown( deviceId, i )
 
-					if cooldown then		  
-						local remaining = cooldown.remainingMs	
+						if cooldown then		  
+							local remaining = cooldown.remainingMs	
 
-						CheckCheat(i, remaining)
-						m_navigatorPanel[i].lastRemaining = remaining
-						m_navigatorPanel[i].lastDuration = cooldown.durationMs
-						m_navigatorPanel[i].lastTimestamp = GetTimestamp()
+							CheckCheat(i, remaining)
+							m_navigatorPanel[i].lastRemaining = remaining
+							m_navigatorPanel[i].lastDuration = cooldown.durationMs
+							m_navigatorPanel[i].lastTimestamp = GetTimestamp()
+						end
 					end
 				end
 				m_currTransportID = transportId
